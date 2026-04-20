@@ -22,6 +22,7 @@ The result is a more realistic cloud engineering project: not just infrastructur
 This repository is organized around four platform capabilities:
 
 ### 1. Identity and Data Access
+
 Focuses on secure runtime access between the application and the database.
 
 Includes:
@@ -34,6 +35,7 @@ Includes:
 - VPC endpoints for SSM, Secrets Manager, CloudWatch Logs, and S3
 
 ### 2. Ingress and Edge Security
+
 Focuses on controlled public access to the application.
 
 Includes:
@@ -45,6 +47,7 @@ Includes:
 - WAF logging
 
 ### 3. Observability and Operations
+
 Focuses on validating, monitoring, and operating the platform.
 
 Includes:
@@ -55,6 +58,7 @@ Includes:
 - operational checks for connectivity, secrets, alarms, and runtime readiness
 
 ### 4. Incident Automation
+
 Focuses on turning monitoring signals into structured operational artifacts.
 
 Includes:
@@ -130,6 +134,7 @@ This modular design makes the platform easier to reason about, verify, and exten
 This repository includes evidence that the platform was not just defined in Terraform, but actually validated.
 
 ### Identity and Data Access Validation
+
 Verification artifacts demonstrate that:
 
 - the application secret exists
@@ -142,6 +147,7 @@ Verification artifacts demonstrate that:
 - the database is reachable through security-group-to-security-group rules
 
 ### Ingress and Edge Security Validation
+
 Evidence shows that:
 
 - DNS records resolve correctly
@@ -153,6 +159,7 @@ Evidence shows that:
 - ALB log files are actually arriving in S3
 
 ### Operations Validation
+
 Operational artifacts show:
 
 - CloudWatch log groups exist
@@ -162,6 +169,7 @@ Operational artifacts show:
 - application and database dependencies can be checked systematically
 
 ### Incident Automation Validation
+
 Incident-response artifacts show:
 
 - structured incident IDs
@@ -202,6 +210,7 @@ Incident-response artifacts show:
 ├── examples/
 ├── modules/
 └── scripts/
+```
 
 ## Why This Project Matters
 
