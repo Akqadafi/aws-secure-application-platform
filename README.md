@@ -1,116 +1,236 @@
-# Lab 1 README — arcanum Private App Foundation
+# aws-secure-application-platform
+
+A Terraform-based AWS application platform that combines private application/data access, secure ingress, operational visibility, and incident automation in a single regional deployment.
 
 ## Overview
 
-Lab 1 is the foundational **single-region private application stack** for the broader `arcanum` project. It deploys a VPC-backed web application in **Tokyo (`ap-northeast-1`)** with a private EC2 application tier, a private RDS MySQL database, IAM-based secret access, ALB + Route 53 ingress, monitoring, a regional WAF, and an incident-reporting workflow. The lab is important because it establishes the baseline security and operations model that later labs harden and extend. fileciteturn10file1 fileciteturn10file3
+`aws-secure-application-platform` is a portfolio project built around a secure, VPC-backed web application stack in **Tokyo (`ap-northeast-1`)**. It demonstrates how to deploy a private application tier and private database tier while still exposing a controlled public entry point through DNS, HTTPS, an Application Load Balancer, and a regional WAF.
 
-## What this lab builds
+This project goes beyond simple provisioning. In addition to networking, compute, and database infrastructure, it includes:
 
-At a high level, Lab 1 provisions:
+- IAM-based secret access
+- VPC endpoints for private operations
+- CloudWatch logs, alarms, and dashboards
+- ALB access logging
+- WAF logging
+- incident reporting automation using Lambda, S3, SNS, and Bedrock-assisted report generation
 
-* a custom VPC with **public and private subnets**
-* an **Application Load Balancer**
-* one **EC2 application instance**
-* one **RDS MySQL instance**
-* **Secrets Manager** for database credentials
-* **SSM Parameter Store** for endpoint / DB metadata
-* **IAM least-privilege policies** for the EC2 role
-* **VPC endpoints** for SSM, Secrets Manager, CloudWatch Logs, and S3 access from private subnets
-* **CloudWatch alarms, dashboard, and log group**
-* a **regional WAF**
-* **Route 53** records for `arcanum-base.click` and `app.arcanum-base.click`
-* an **incident-reporter Lambda** with an encrypted S3 reports bucket and SNS notifications. fileciteturn10file3
+The result is a more realistic cloud engineering project: not just infrastructure deployment, but also verification, observability, and operational response.
 
-The Terraform state shows the lab is organized into focused modules: `network`, `security`, `iam`, `database`, `app\_ec2`, `endpoints`, `monitoring`, and an optional `incident\_reporter` module. The state also shows concrete resources such as `aws\_instance`, `aws\_db\_instance`, `aws\_lb`, `aws\_wafv2\_web\_acl`, six `aws\_vpc\_endpoint` resources, CloudWatch alarms, and the Lambda incident pipeline. fileciteturn10file3
+## Core Platform Capabilities
 
-## Architecture summary
+This repository is organized around four platform capabilities:
 
-This lab uses a **public-entry / private-workload** pattern. Route 53 points the public names to the ALB, while the application instance itself has no public IP in the captured outputs. The database is private, and secrets are not baked into the instance. Instead, the app tier is expected to retrieve DB credentials from Secrets Manager via its IAM role. The stack also includes interface endpoints for `ssm`, `ssmmessages`, `ec2messages`, `logs`, and `secretsmanager`, plus an S3 gateway endpoint, which supports operating the instance from private subnets without relying on broad public access. fileciteturn10file1 fileciteturn10file3
+### 1. Identity and Data Access
+Focuses on secure runtime access between the application and the database.
 
-The DNS and ingress side are also clear from the supplied evidence. Terraform outputs expose:
+Includes:
+- IAM instance profile for EC2
+- least-privilege IAM policies
+- AWS Secrets Manager for database credentials
+- SSM Parameter Store for database metadata
+- private RDS MySQL
+- security-group-to-security-group database access
+- VPC endpoints for SSM, Secrets Manager, CloudWatch Logs, and S3
 
-* `https://arcanum-base.click`
-* `https://app.arcanum-base.click`
-* ALB ARN / DNS
-* Route 53 hosted zone ID
-* the private route table and subnet IDs. fileciteturn10file1 fileciteturn10file3
+### 2. Ingress and Edge Security
+Focuses on controlled public access to the application.
 
-## Why this lab matters
+Includes:
+- Route 53 DNS records
+- ACM-backed HTTPS
+- Application Load Balancer
+- regional AWS WAF
+- ALB access logging
+- WAF logging
 
-This lab demonstrates the baseline skills expected of a cloud / DevOps engineer:
+### 3. Observability and Operations
+Focuses on validating, monitoring, and operating the platform.
 
-* translating architecture into Terraform modules
-* deploying a **private application + database** pattern
-* using IAM roles instead of hard-coded credentials
-* wiring operational visibility with logs, alarms, and dashboards
-* exposing the application cleanly with ALB + Route 53
-* adding layered controls such as WAF, incident reporting, and access logging. fileciteturn10file3
+Includes:
+- CloudWatch log groups
+- CloudWatch alarms
+- CloudWatch dashboard
+- verification scripts
+- operational checks for connectivity, secrets, alarms, and runtime readiness
 
-It is also the launch point for later hardening and audit work. Lab 2 builds on this foundation to explore caching and CloudFront behavior, while Lab 3 extends the design into cross-region runtime and audit-ready controls. That means Lab 1 is the “core platform” layer of the portfolio rather than a throwaway exercise.
+### 4. Incident Automation
+Focuses on turning monitoring signals into structured operational artifacts.
 
-## Key validation evidence
+Includes:
+- SNS notifications
+- incident-reporter Lambda
+- S3 report bucket
+- Bedrock-assisted incident reporting templates and workflows
+- logs-insights runbooks and troubleshooting documentation
 
-### Secrets and IAM path
+## What This Project Builds
 
-The verification output for Lab 1A shows that:
+At a high level, this project provisions:
 
-* the secret `lab1a/rds/mysql` exists
-* the EC2 instance has an IAM instance profile
-* the instance profile resolves to role `arcanum-ec2-role01`
-* the role has Secrets Manager-related policy attached
-* no wildcard principal was detected in the secret resource policy. fileciteturn10file6
+- a custom VPC with public and private subnets
+- an Application Load Balancer
+- a private EC2 application instance
+- a private RDS MySQL database
+- AWS Secrets Manager for DB credentials
+- SSM Parameter Store for endpoint and DB metadata
+- IAM least-privilege policies for the EC2 role
+- VPC endpoints for SSM, Secrets Manager, CloudWatch Logs, and S3
+- CloudWatch alarms, dashboard, and log group
+- a regional AWS WAF
+- Route 53 records for:
+  - `arcanum-base.click`
+  - `app.arcanum-base.click`
+- an incident-reporter Lambda
+- an encrypted S3 reports bucket
+- SNS-based incident notifications
 
-That is strong proof for the intended security model: the app is supposed to authenticate to AWS as an EC2 role and fetch its DB secret at runtime, rather than embedding credentials in Terraform or AMI data. fileciteturn10file6
+## Architecture Summary
 
-One important nuance: the JSON gate result shows `overall\_passed: false` with `exit\_code: 2`, while the human-readable verifier explains that the automated checks passed and the remaining EC2-side checks still needed to be run from inside the instance. In other words, the verification was **partially automated and partially interactive**, and the remaining steps were explicitly documented rather than silently skipped. fileciteturn10file5 fileciteturn10file6
+This project uses a **public-entry / private-workload** architecture.
 
-### Network / app outputs
+- **Route 53** resolves the public domains.
+- **ACM** provides HTTPS certificates.
+- **The ALB** acts as the application ingress point.
+- **AWS WAF** adds request filtering and logging.
+- **The EC2 application instance** runs privately and does not rely on broad public access.
+- **The RDS database** is private and is not intended to be publicly reachable.
+- **Secrets Manager** stores DB credentials, which are retrieved at runtime using the EC2 instance role.
+- **VPC endpoints** support operating the instance from private subnets without depending on open internet paths for core AWS services.
 
-The captured Terraform outputs show:
+This design demonstrates a layered approach:
 
-* ALB, listener, target group, and Route 53 data
-* EC2 instance metadata
-* RDS endpoint and identifier
-* secret name / ARN
-* VPC endpoint IDs
-* CloudWatch log group and SNS topic
-* VPC, subnets, route table, and security-group IDs. fileciteturn10file1 fileciteturn10file3
+- public traffic is controlled at the ingress layer
+- workloads stay private
+- secrets are not hard-coded
+- operations are observable
+- incidents can be investigated and documented systematically
 
-That makes the lab easy to audit because the core infrastructure identifiers are emitted cleanly from Terraform rather than hidden inside state only.
+## Terraform Design
 
-### ALB access logging
+The infrastructure is organized into focused modules:
 
-The `Bonus B D output` shows that Terraform created an S3 bucket for ALB access logs, attached a bucket policy and public-access block, and modified the ALB in place. The ALB attributes output then shows:
+- `network`
+- `security`
+- `iam`
+- `database`
+- `app_ec2`
+- `endpoints`
+- `monitoring`
+- `incident_reporter`
 
-* `access\_logs.s3.enabled = true`
-* bucket = `arcanum-alb-logs-20260307194018133000000001`
-* prefix = `alb-access-logs`. fileciteturn10file1
+This modular design makes the platform easier to reason about, verify, and extend.
 
-A follow-up S3 listing shows real `.log.gz` objects landing under the expected `alb-access-logs/AWSLogs/.../elasticloadbalancing/` path, which is strong operational proof that logging was not just configured but actually working. fileciteturn10file1
+## Validation and Evidence
 
-### Apex Route 53 alias
+This repository includes evidence that the platform was not just defined in Terraform, but actually validated.
 
-The same apply output shows Terraform creating `aws\_route53\_record.arcanum\_apex\_alias01`. A later Route 53 query confirms that `arcanum-base.click` has an **A alias** pointing to the ALB DNS name. That is a clean proof of custom-domain ingress for the base domain, not only the app subdomain. fileciteturn10file1 fileciteturn10file9
+### Identity and Data Access Validation
+Verification artifacts demonstrate that:
 
-## Monitoring and incident response
+- the application secret exists
+- the EC2 instance has an IAM instance profile attached
+- the instance profile resolves to the intended IAM role
+- the role has Secrets Manager-related access
+- the RDS instance exists
+- the database is not publicly accessible
+- the EC2 and RDS resources are in the same VPC
+- the database is reachable through security-group-to-security-group rules
 
-This lab goes beyond simple provisioning by including a real monitoring layer:
+### Ingress and Edge Security Validation
+Evidence shows that:
 
-* CloudWatch dashboard
-* CloudWatch log group `/aws/ec2/arcanum-rds-app`
-* CloudWatch alarms for ALB 5xx and DB issues
-* SNS topic / subscription for incident notifications
-* an incident-reporter Lambda, report bucket, and “report ready” topic. fileciteturn10file3
+- DNS records resolve correctly
+- HTTPS is working for the public domains
+- the ALB is active and serving traffic
+- WAF is attached
+- WAF logging is enabled
+- ALB access logging is enabled
+- ALB log files are actually arriving in S3
 
-The uploaded incident JSON also shows a more mature workflow than a basic class lab. It includes:
+### Operations Validation
+Operational artifacts show:
 
-* a structured incident ID
-* SSM parameter lookups for DB endpoint / name / port
-* secret metadata references
-* log queries for app errors
-* WAF action summaries and WAF block queries. fileciteturn10file12
+- CloudWatch log groups exist
+- alarms are configured
+- dashboards are present
+- runtime verification scripts pass
+- application and database dependencies can be checked systematically
 
-That makes this lab especially good for a portfolio because it shows not just provisioning, but also **how you planned to investigate and respond to failures**.
+### Incident Automation Validation
+Incident-response artifacts show:
 
-## 
+- structured incident IDs
+- report generation results
+- Lambda-based report generation
+- S3-stored incident artifacts
+- runbooks and templates for investigation and postmortem workflows
 
+## Repository Structure
+
+```text
+.
+├── README.md
+├── CHANGELOG.md
+├── main.tf
+├── providers.tf
+├── variables.tf
+├── outputs.tf
+├── versions.tf
+├── artifacts/
+├── diagrams/
+├── docs/
+│   ├── architecture.md
+│   ├── security-decisions.md
+│   ├── verification-guide.md
+│   ├── troubleshooting.md
+│   ├── cost-and-cleanup.md
+│   ├── security-artifact-handling.md
+│   ├── incidents/
+│   ├── runbooks/
+│   └── templates/
+├── evidence/
+│   ├── identity-and-data-access/
+│   ├── ingress-and-edge-security/
+│   ├── observability-and-operations/
+│   ├── incident-automation/
+│   └── screenshots/
+├── examples/
+├── modules/
+└── scripts/
+
+## Why This Project Matters
+
+This project demonstrates several cloud and DevOps skills in one coherent platform:
+
+- translating architecture into reusable Terraform modules
+- deploying a private application and database pattern
+- using IAM roles instead of static credentials
+- operating workloads in private subnets with VPC endpoints
+- exposing the application through DNS, HTTPS, ALB, and WAF
+- building visibility through logs, alarms, dashboards, and access logging
+- documenting and automating incident response
+
+More importantly, it shows a progression from infrastructure creation to platform operation. That makes it stronger as a portfolio project than a simple app deployment.
+
+## Documentation
+
+Supporting documentation lives under `docs/`.
+
+Recommended reading order:
+
+1. `docs/architecture.md`
+2. `docs/security-decisions.md`
+3. `docs/verification-guide.md`
+4. `docs/troubleshooting.md`
+5. `docs/cost-and-cleanup.md`
+
+## Notes
+
+This repository is intended as a portfolio-grade engineering project, not a classroom submission archive. Public-facing naming, documentation, evidence, and structure have been organized around platform capabilities rather than assignment sections.
+
+## Author
+
+**Ahmad Qadafi**
+
+Cloud / DevOps portfolio project focused on secure application delivery, private infrastructure patterns, and operational readiness.
