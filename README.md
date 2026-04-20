@@ -106,6 +106,10 @@ This design demonstrates a layered approach:
 - operations are observable
 - incidents can be investigated and documented systematically
 
+## Architecture Diagram
+
+[![Secure Application Platform Architecture](./diagrams/secure-application-platform-architecture.png)](./diagrams/secure-application-platform-architecture.png)
+
 ## Terraform Design
 
 The infrastructure is organized into focused modules:
