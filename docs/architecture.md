@@ -101,4 +101,4 @@ The architecture diagram should show:
 
 ## Outcome
 
-The result is a practical, security-first AWS application pattern that is much closer to real cloud engineering work than a basic demo stack. It demonstrates not only deployment, but also safe credential handling and verification discipline.
+The result is a practical, security-first AWS application pattern that demonstrates not only deployment, but also safe credential handling and verification discipline.

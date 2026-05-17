@@ -113,4 +113,4 @@ The project’s core security posture is built around three ideas:
 2. **Do not expose the database publicly.**
 3. **Do not assume security controls work without proving them.**
 
-That combination is what makes this project stronger than a typical classroom deployment.
+

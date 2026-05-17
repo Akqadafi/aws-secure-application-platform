@@ -1,6 +1,5 @@
 # verify_bonus_g.sample.json
 
-This is a sanitized sample derived from the original `verify_bonus_g.json`.
 
 ```json
 {

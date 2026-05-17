@@ -72,6 +72,4 @@ Before deleting:
 - never delete shared IAM roles or shared networking by mistake
 - review state carefully if you manually imported resources
 
-## Portfolio Note
 
-Including a cleanup guide signals that you understand cloud work is not only about provisioning, but also about lifecycle control and cost discipline. That matters in real engineering environments.

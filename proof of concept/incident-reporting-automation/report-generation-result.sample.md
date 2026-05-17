@@ -1,6 +1,5 @@
 # report-generation-result.sample.md
 
-This is a repo-safe markdown version of the original `response.json`.
 
 ## Sample Report Generation Result
 
@@ -18,6 +17,3 @@ This is a repo-safe markdown version of the original `response.json`.
 - an incident report identifier was created
 - the generated report was written to object storage
 
-## Why this belongs in the repo
-
-This is useful evidence for the **incident-reporting automation** part of the project because it shows the automation pipeline completed and produced a report artifact.

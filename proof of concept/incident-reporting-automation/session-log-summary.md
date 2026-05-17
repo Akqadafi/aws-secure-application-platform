@@ -1,7 +1,5 @@
 # session-log-summary.md
 
-This is a **sanitized narrative summary** derived from the original `session.log`.  
-It captures the useful troubleshooting story without exposing raw IDs, domains, or noisy terminal history.
 
 ## Summary
 

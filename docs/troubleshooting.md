@@ -99,4 +99,4 @@ When preserving troubleshooting artifacts for a repo:
 - sanitize account IDs, public IPs, and secret names where needed
 - document what failed and how you fixed it in a short, honest way
 
-Good troubleshooting notes often make a portfolio repo stronger, not weaker.
+

@@ -1,6 +1,5 @@
-# verify_lab1b_operations.sample.json
+# verify_operations.sample.json
 
-This is a sanitized sample derived from the original `verify_lab1b_operations.json`.
 
 ```json
 {

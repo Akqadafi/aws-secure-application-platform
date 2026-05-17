@@ -24,6 +24,4 @@ Credential drift between the application runtime and the database secret caused 
 - CloudWatch Logs Insights queries for application errors
 - WAF action summaries and blocked request samples
 
-## Why this belongs in the repo
 
-This artifact shows that the project went beyond provisioning and included **operational incident analysis and recovery workflow documentation**.
