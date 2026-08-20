@@ -1,4 +1,4 @@
-# aws-secure-application-platform
+# AWS Secure Application Platform
 
 A Terraform-based AWS application platform that combines private application/data access, secure ingress, operational visibility, and incident automation in a single regional deployment.
 
